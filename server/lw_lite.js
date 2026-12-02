@@ -13,7 +13,7 @@
  *
  * No dependencies: plain Node.js 18 or newer.
  * Usage:   node lw_lite.js /path/to/your/project      (or set LW_PROJECT)
- * Built from the full kit 1.1.1 by kit/tools/build_lite.py. Do not edit by hand.
+ * Built from the full kit 1.1.7 by kit/tools/build_lite.py. Do not edit by hand.
  */
 'use strict';
 
@@ -21,7 +21,7 @@ var fs = require('fs');
 var path = require('path');
 var readline = require('readline');
 
-var VERSION = '1.0.0';
+var VERSION = '1.0.1';
 var FULL_KIT = 'https://oasis-b.itch.io/living-world-kit-for-claude';
 
 
@@ -1581,6 +1581,12 @@ tool('plugin_help',
 // ---------------------------------------------------------------------------
 // MCP over stdio
 // ---------------------------------------------------------------------------
+// MCP versions this server speaks. 2026-07-28 is stateless (no initialize, version in every
+// request's _meta, server/discover); the older ones use the initialize handshake. The server
+// answers both kinds of client (dual-era).
+var MCP_MODERN = ['2026-07-28'];
+var MCP_LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
+
 function send(msg) {
     process.stdout.write(JSON.stringify(msg) + '\n');
 }
@@ -1591,31 +1597,52 @@ function error(id, code, message) { send({ jsonrpc: '2.0', id: id, error: { code
 
 function handle(msg) {
     var id = msg.id;
-    switch (msg.method) {
-        case 'initialize':
-            return result(id, {
-                protocolVersion: (msg.params && msg.params.protocolVersion) || '2025-06-18',
-                capabilities: { tools: {} },
-                serverInfo: { name: 'living-world-kit-lite', version: VERSION },
-                instructions: (isProject() ? 'Living World Kit Lite (read and check only) for an ' + engineName() + ' project at ' + PROJECT + '. Start with project_overview, then view_map and list_events. ' +
+    var about = {
+        capabilities: { tools: {} },
+        serverInfo: { name: 'living-world-kit-lite', version: VERSION },
+        instructions: (isProject() ? 'Living World Kit Lite (read and check only) for an ' + engineName() + ' project at ' + PROJECT + '. Start with project_overview, then view_map and list_events. ' +
                     'This version never writes to the project. Use these tools instead of reading data/*.json yourself: they decode event commands, names and conditions and search the whole project at once. ' +
                     'When the user wants Claude to build, change or playtest something, call about_full_kit and tell them what the full kit adds. '
-                    : 'The project folder is not set up yet: ' + projectProblem() + ' Call check_setup to see what is missing. ') +
-                    'Map ids, event ids and database ids are the same numbers you see in the RPG Maker editor. ' +
-                    'To work on another project in this chat, call open_project (without a path it lists the projects it finds).' +
-                    (process.env.LW_FROM_BUNDLE ? ' To change the project for good, the user picks a new folder in Claude Desktop: Settings, Extensions (or Plugins), Living World Kit for RPG Maker.' : '')
-            });
+            : 'The project folder is not set up yet: ' + projectProblem() + ' Call check_setup to see what is missing. ') +
+            'Map ids, event ids and database ids are the same numbers you see in the RPG Maker editor. ' +
+            'To work on another project in this chat, call open_project (without a path it lists the projects it finds).' +
+            (process.env.LW_FROM_BUNDLE ? ' To change the project for good, the user picks a new folder in Claude Desktop: Settings, Extensions (or Plugins), Living World Kit for RPG Maker.' : '')
+    };
+    var meta = (msg.params && msg.params._meta) || {};
+    var asked = meta['io.modelcontextprotocol/protocolVersion'];
+    var modern = MCP_MODERN.indexOf(asked) >= 0;
+    if (asked && !modern && msg.method !== 'initialize' && id !== undefined) {
+        return send({ jsonrpc: '2.0', id: id, error: { code: -32022, message: 'Unsupported protocol version',
+            data: { supported: MCP_MODERN.concat(MCP_LEGACY), requested: asked } } });
+    }
+    // Modern results name the server and say they are complete; lists may be cached for a while.
+    var reply = function (res, cache) {
+        if (modern || msg.method === 'server/discover') {
+            res.resultType = 'complete';
+            res._meta = { 'io.modelcontextprotocol/serverInfo': about.serverInfo };
+            if (cache) { res.ttlMs = cache; res.cacheScope = 'private'; }
+        }
+        return result(id, res);
+    };
+    switch (msg.method) {
+        case 'server/discover':
+            return reply({ supportedVersions: MCP_MODERN.concat(MCP_LEGACY), capabilities: about.capabilities,
+                instructions: about.instructions }, 60000);
+        case 'initialize':
+            var want = msg.params && msg.params.protocolVersion;
+            return result(id, { protocolVersion: MCP_LEGACY.indexOf(want) >= 0 ? want : MCP_LEGACY[0],
+                capabilities: about.capabilities, serverInfo: about.serverInfo, instructions: about.instructions });
         case 'notifications/initialized':
         case 'notifications/cancelled':
             return;
         case 'ping':
             return result(id, {});
         case 'tools/list':
-            return result(id, {
+            return reply({
                 tools: TOOLS.map(function (t) {
                     return { name: t.name, description: t.description, inputSchema: t.inputSchema, annotations: t.annotations };
                 })
-            });
+            }, 60000);
         case 'tools/call':
             var name = msg.params && msg.params.name;
             var t = TOOLS.filter(function (x) { return x.name === name; })[0];
@@ -1660,9 +1687,9 @@ function handle(msg) {
                 var text = String(out);
                 if (text.length > MAX_OUT) text = text.slice(0, MAX_OUT) + '\n... (output cut at ' + MAX_OUT + ' characters, narrow the request)';
                 content.push({ type: 'text', text: text });
-                result(id, { content: content });
+                reply({ content: content });
             }, function (e) {
-                result(id, { content: [{ type: 'text', text: 'Error: ' + (e && e.message ? e.message : e) }], isError: true });
+                reply({ content: [{ type: 'text', text: 'Error: ' + (e && e.message ? e.message : e) }], isError: true });
             });
         default:
             if (id !== undefined) error(id, -32601, 'Method not found: ' + msg.method);

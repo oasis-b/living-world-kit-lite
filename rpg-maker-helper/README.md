@@ -55,7 +55,9 @@ RPG Maker Helper contains only instructions for Claude. It runs no program of it
 connection and stores nothing. Claude reads your project with its usual tools inside your own
 session.
 
----
+## Trademarks
 
-MIT license, see LICENSE. Made by oasis-b, an unofficial plugin. Not affiliated with Anthropic or Gotcha Gotcha Games.
-Claude is a trademark of Anthropic. RPG Maker is a trademark of Gotcha Gotcha Games.
+An unofficial plugin by oasis-b. RPG MAKER is a registered trademark or trademark owned by Gotcha
+Gotcha Games Inc. Claude is a trademark of Anthropic.
+
+MIT license, see LICENSE.

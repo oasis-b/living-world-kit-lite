@@ -105,7 +105,9 @@ connection. When no project is open, `check_setup` and `open_project` look for g
 the current folder, Documents and Desktop and list their paths. Your project reaches Claude only
 through the tool answers inside your own Claude session.
 
----
+## Trademarks
 
-MIT license, see LICENSE. Made by oasis-b. Not affiliated with Anthropic or Gotcha Gotcha Games. Claude is a trademark of
-Anthropic. RPG Maker is a trademark of Gotcha Gotcha Games.
+An unofficial plugin by oasis-b. RPG MAKER is a registered trademark or trademark owned by Gotcha
+Gotcha Games Inc. Claude is a trademark of Anthropic.
+
+MIT license, see LICENSE.

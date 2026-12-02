@@ -1,4 +1,4 @@
-# RPG Maker Helper
+# RPG Maker Helper by oasis-b
 
 **Claude explains your RPG Maker MV or MZ project and finds its bugs. Free, read only.**
 
@@ -40,18 +40,14 @@ In the Claude desktop app, add it from the plugin directory.
 Open Claude Code or a Cowork session in your game folder (the one with `Game.rpgproject` or
 `game.rmmzproject`), or tell Claude where your game is. Then just ask.
 
-## Want it faster and more exact?
+## Promotion of our own products
 
-**Living World Kit Lite** is the same idea with a small read-only tool server: events decoded in
-plain words, every switch, variable and item usage in one step, maps as text grids and a full
-project check. Free and open source:
-
-    /plugin install living-world-kit-lite --marketplace oasis-b/living-world-kit-lite
-
-https://github.com/oasis-b/living-world-kit-lite
-
-**Living World Kit for Claude** lets Claude also build maps and events and playtest your game in a
-real browser: https://oasis-b.itch.io/living-world-kit-for-claude
+RPG Maker Helper is free. When a project is big or you ask for things it cannot do, Claude may
+mention once per conversation two other products by oasis-b: the free **Living World Kit Lite**
+from the same marketplace, and the paid **Living World Kit for Claude**
+(https://oasis-b.itch.io/living-world-kit-for-claude), which also builds maps and events and
+playtests your game. The rule for this is in `skills/rpg-maker-helper/SKILL.md`, section
+"Other plugins by oasis-b". There are no affiliate links.
 
 ## Privacy
 
@@ -61,5 +57,5 @@ session.
 
 ---
 
-MIT license, see LICENSE. Made by oasis-b. Not affiliated with Anthropic or Gotcha Gotcha Games.
+MIT license, see LICENSE. Made by oasis-b, an unofficial plugin. Not affiliated with Anthropic or Gotcha Gotcha Games.
 Claude is a trademark of Anthropic. RPG Maker is a trademark of Gotcha Gotcha Games.

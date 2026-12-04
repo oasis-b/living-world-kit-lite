@@ -13,7 +13,7 @@
  *
  * No dependencies: plain Node.js 18 or newer.
  * Usage:   node lw_lite.js /path/to/your/project      (or set LW_PROJECT)
- * Built from the full kit 1.1.7 by kit/tools/build_lite.py. Do not edit by hand.
+ * Built from the full kit 1.1.8 by kit/tools/build_lite.py. Do not edit by hand.
  */
 'use strict';
 
@@ -21,7 +21,7 @@ var fs = require('fs');
 var path = require('path');
 var readline = require('readline');
 
-var VERSION = '1.0.1';
+var VERSION = '1.0.2';
 var FULL_KIT = 'https://oasis-b.itch.io/living-world-kit-for-claude';
 
 

@@ -33,7 +33,8 @@ events that never stop, broken indentation, unreachable maps and plugins in the 
 
 In Claude Code:
 
-    /plugin install rpg-maker-helper --marketplace oasis-b/living-world-kit-lite
+    /plugin marketplace add oasis-b/living-world-kit-lite
+    /plugin install rpg-maker-helper@oasis-b
 
 In the Claude desktop app, add it from the plugin directory.
 

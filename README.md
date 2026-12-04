@@ -53,14 +53,28 @@ Node.js 18 or newer.
 
 **Claude Code:**
 
-    /plugin install living-world-kit-lite --marketplace oasis-b/living-world-kit-lite
+    /plugin marketplace add oasis-b/living-world-kit-lite
+    /plugin install living-world-kit-lite@oasis-b
 
 Start Claude Code in your game folder (the one with `Game.rpgproject` or `game.rmmzproject`), or
 tell Claude where your game is. It opens the project with the `open_project` tool. Then ask:
 "Give me an overview of my project." If something does not work, ask Claude to run `check_setup`.
 
-**Claude desktop app:** add the plugin from the directory, start a Cowork session on your computer
-and tell Claude which game to look at.
+**Claude desktop app:** add the marketplace `oasis-b/living-world-kit-lite` under Customize, install
+Living World Kit Lite from it, start a Cowork session on your computer and tell Claude which game to
+look at.
+
+## Also in this repository: RPG Maker Helper
+
+`rpg-maker-helper/` holds a second free plugin by oasis-b, RPG Maker Helper. It is the same help
+without a program: only instructions for Claude, which then reads your project with its usual tools.
+Pick it if you do not want to install Node.js. It has the same five commands, under
+`/rpg-maker-helper:...`.
+
+    /plugin marketplace add oasis-b/living-world-kit-lite
+    /plugin install rpg-maker-helper@oasis-b
+
+Details in [rpg-maker-helper/README.md](rpg-maker-helper/README.md).
 
 ## Tools
 
@@ -95,7 +109,13 @@ The full **Living World Kit for Claude** adds everything that changes and plays 
 - a workflow package: CLAUDE.md template, about 60 lessons from a complete game, planning templates
 
 Get it on itch.io: https://oasis-b.itch.io/living-world-kit-for-claude
-Manual and roadmap: https://oasis-b.itch.io/living-world-plugins-docs
+Manual and roadmap: https://oasis-b.com/docs/
+
+## Promotion of our own products
+
+Living World Kit Lite is free. When you ask Claude to build, change or playtest something, the
+`about_full_kit` tool tells Claude what the paid Living World Kit for Claude adds, and Claude may
+mention it. There are no affiliate links and no tracking.
 
 ## Privacy and what the plugin runs
 

@@ -103,6 +103,8 @@ The full **Living World Kit for Claude** adds everything that changes and plays 
 
 - builds maps from a text layout, events from presets (NPCs, doors, chests, shops, inns, cutscenes),
   database entries and switch names, with a backup of every change and undo
+- decorates maps to fit your story: clean edges on paths, water, cliffs and walls, then plants,
+  small details, shadows and light in the mood you ask for
 - playtests: Claude starts the real game in a hidden browser, walks, talks, picks choices, fights
   battles and sends screenshots; player profiles play whole chapters and report where they get stuck
 - switches plugins on and off in the right order and installs two free Living World plugin packs

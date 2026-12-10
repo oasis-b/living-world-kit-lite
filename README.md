@@ -129,7 +129,7 @@ through the tool answers inside your own Claude session.
 
 ## Trademarks
 
-An unofficial plugin by oasis-b. RPG MAKER is a registered trademark or trademark owned by Gotcha
-Gotcha Games Inc. Claude is a trademark of Anthropic.
+Made by oasis-b. Not made or endorsed by Gotcha Gotcha Games or Anthropic. RPG MAKER is a
+registered trademark or trademark owned by Gotcha Gotcha Games Inc. Claude is a trademark of Anthropic.
 
 MIT license, see LICENSE.

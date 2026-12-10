@@ -14,8 +14,10 @@ Each command is `{code, indent, parameters}`. Codes 400 and up continue the comm
 | 105 | Show Scrolling Text | speed, no fast. Lines as 405 |
 | 108 | Comment | first line; more lines as 408 |
 
-Text codes inside messages: `\V[n]` variable, `\N[n]` actor name, `\P[n]` party member, `\C[n]` color,
-`\I[n]` icon, `\G` currency, `\{` `\}` size, `\.` `\|` waits, `\!` wait for button, `\>` `\<` instant.
+Text codes inside messages start with a backslash, followed by: V[n] variable, N[n] actor name,
+P[n] party member, C[n] color, I[n] icon, G currency, curly brackets for size, a dot or a vertical
+bar for waits, an exclamation mark to wait for a button, and the greater-than and less-than signs
+for instant text.
 
 ## Flow control
 

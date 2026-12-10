@@ -6,46 +6,27 @@ Events live in three places: map events (`data/MapXXX.json`, `events[].pages[].l
 (`data/CommonEvents.json`, `[].list`) and troop pages (`data/Troops.json`, `[].pages[].list`).
 A search is only complete when it covered all three.
 
-If Node or Python is available, walk all lists in one go instead of grepping file by file. A
-small throwaway script like this (write it to a temporary file outside the project, give it the
-project folder and a test as its two arguments, delete it afterwards) prints every command that matches:
+Read the files with your normal file tools and look at every command in every list. On a big
+project, search the files in `data/` for the command code first (each command is stored as
+`"code":121` and so on) and then read the events around each hit. Never write into the project
+folder.
 
-```js
-// arguments: project folder, test such as  c.code===121 && c.parameters[0]<=12 && c.parameters[1]>=12
-const fs = require('fs'), path = require('path');
-const [folder, rule] = process.argv.slice(2);
-const dir = path.join(folder, 'data'), test = new Function('c', 'return ' + rule);
-const read = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-const infos = read('MapInfos.json');
-const label = o => o ? o['id'] + ' "' + o['name'] + '"' : '';
-function scan(list, where) { (list || []).forEach((c, i) => { if (test(c)) console.log(where + ' line ' + (i + 1) + ': ' + JSON.stringify(c)); }); }
-fs.readdirSync(dir).filter(f => /^Map\d{3}\.json$/.test(f)).forEach(f => {
-  const mapId = +f.slice(3, 6), data = read(f), mapEvents = data['events'] || [];
-  mapEvents.forEach(ev => ev && ev['pages'].forEach((pg, n) => scan(pg['list'],
-    'map ' + label(infos[mapId]) + ' event ' + label(ev) + ' (' + ev['x'] + ',' + ev['y'] + ') page ' + (n + 1))));
-});
-read('CommonEvents.json').forEach(ce => ce && scan(ce['list'], 'common event ' + label(ce)));
-read('Troops.json').forEach(tr => tr && tr['pages'].forEach((pg, n) => scan(pg['list'], 'troop ' + label(tr) + ' page ' + (n + 1))));
-```
+What to look for, by question. "First parameter" means the first value in the command's
+parameter list, "second parameter" the next one.
 
-Never write into the project folder. Without Node or Python, use Grep on `data/` with a pattern
-like `"code":121,"indent":[0-9]+,"parameters":\[12,` and read the surrounding event.
-
-Useful tests:
-
-| Question | Test |
+| Question | Commands to look for |
 |---|---|
-| Where is switch S turned on or off | `c.code===121 && c.parameters[0]<=S && c.parameters[1]>=S` |
-| Where is switch S checked in a branch | `c.code===111 && c.parameters[0]===0 && c.parameters[1]===S` |
-| Where is variable V changed | `c.code===122 && c.parameters[0]<=V && c.parameters[1]>=V` (also 103, 104, 285 with `parameters[0]===V`) |
-| Where is variable V checked | `c.code===111 && c.parameters[0]===1 && c.parameters[1]===V` |
-| Where is item I given or taken | `c.code===126 && c.parameters[0]===I` (weapons 127, armors 128) |
-| Where is item I checked | `c.code===111 && c.parameters[0]===8 && c.parameters[1]===I` (weapon type 9, armor type 10) |
-| Where is item I sold | `(c.code===302 \|\| c.code===605) && c.parameters[0]===0 && c.parameters[1]===I` |
-| Every transfer | `c.code===201` |
-| A text in messages and choices | `(c.code===401 \|\| c.code===102 \|\| c.code===402) && JSON.stringify(c.parameters).includes('Old Key')` |
-| Common event N called | `c.code===117 && c.parameters[0]===N` |
-| Plugin commands | `c.code===356 \|\| c.code===357` |
+| Where is switch S turned on or off | code 121 whose first and second parameter form a range that contains S |
+| Where is switch S checked in a branch | code 111 with first parameter 0 and second parameter S |
+| Where is variable V changed | code 122 whose first and second parameter form a range that contains V; also codes 103, 104 and 285 with first parameter V |
+| Where is variable V checked | code 111 with first parameter 1 and second parameter V |
+| Where is item I given or taken | code 126 with first parameter I (weapons 127, armors 128) |
+| Where is item I checked | code 111 with first parameter 8 and second parameter I (weapon type 9, armor type 10) |
+| Where is item I sold | codes 302 and 605 with first parameter 0 and second parameter I |
+| Every transfer | code 201 |
+| A text in messages and choices | codes 401, 102 and 402 whose parameters contain the text |
+| Common event N called | code 117 with first parameter N |
+| Plugin commands | codes 356 and 357 |
 
 Page conditions are not commands: also check `pages[].conditions` (`switch1Id`, `switch2Id`,
 `variableId`, `itemId`, `actorId`) and common events' `switchId`. Enemies drop items through
@@ -69,7 +50,7 @@ Go through these when asked to find bugs. Report only what you confirmed by read
 
 | Bug | How to find it |
 |---|---|
-| Switch checked but never set | Switch ids in page conditions and type-0 branches that no 121 covers (a plugin or script may set it: search script commands 355/655 for a setValue call on the switches and plugin parameters) |
+| Switch checked but never set | Switch ids in page conditions and type-0 branches that no 121 covers (a plugin or script may set it: check script commands 355 and 655 and plugin parameters) |
 | Variable checked but never changed | Same for variables with 122, 103, 104, 285 |
 | Transfer to a missing map | 201 direct with a map id that has no `MapXXX.json` |
 | Transfer outside the map or onto an event | target x,y outside width/height, or another event with "Same as characters" stands there |
@@ -89,4 +70,4 @@ Go through these when asked to find bugs. Report only what you confirmed by read
 
 To show a map: read `width`, `height` and the events, then draw a grid with `.` for floor, the
 event's first letter at its x,y, and mark transfers. Passability needs the tileset flags
-(`Tilesets.json` `flags`, bit 0x0F blocks directions), so only claim a wall when you checked it.
+(`Tilesets.json` `flags`, the lowest four bits block directions), so only claim a wall when you checked it.

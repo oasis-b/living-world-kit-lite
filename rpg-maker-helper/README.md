@@ -31,12 +31,7 @@ events that never stop, broken indentation, unreachable maps and plugins in the 
 
 ## How to use it
 
-In Claude Code:
-
-    /plugin marketplace add oasis-b/living-world-kit-lite
-    /plugin install rpg-maker-helper@oasis-b
-
-In the Claude desktop app, add it from the plugin directory.
+Add RPG Maker Helper from the Claude plugin directory, or from the oasis-b marketplace in Claude Code.
 
 Open Claude Code or a Cowork session in your game folder (the one with `Game.rpgproject` or
 `game.rmmzproject`), or tell Claude where your game is. Then just ask.
@@ -45,8 +40,8 @@ Open Claude Code or a Cowork session in your game folder (the one with `Game.rpg
 
 RPG Maker Helper is free. When a project is big or you ask for things it cannot do, Claude may
 mention once per conversation two other products by oasis-b: the free **Living World Kit Lite**
-from the same marketplace, and the paid **Living World Kit for Claude**
-(https://oasis-b.itch.io/living-world-kit-for-claude), which also builds maps and events and
+from the same marketplace, and the paid **Living World Kit for Claude**,
+which also builds maps and events and
 playtests your game. The rule for this is in `skills/rpg-maker-helper/SKILL.md`, section
 "Other plugins by oasis-b". There are no affiliate links.
 

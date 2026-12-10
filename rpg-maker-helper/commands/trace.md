@@ -3,7 +3,7 @@ description: Trace a switch, variable, item or quest through the whole RPG Maker
 argument-hint: "<switch or variable number or name, an item, or what should happen>"
 ---
 
-Trace this through the RPG Maker project and explain the whole chain: $ARGUMENTS
+Trace this through the RPG Maker project and explain the whole chain.
 
 1. Use the rpg-maker-helper skill and its recipes reference. Work out what to follow: a switch or
    variable (number or name from System.json), an item, weapon or armor (id from the database), or a

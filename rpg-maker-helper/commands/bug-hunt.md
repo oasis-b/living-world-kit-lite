@@ -3,7 +3,7 @@ description: Find bugs in the RPG Maker project and explain how to fix each one 
 argument-hint: "[optional: a map id or name to focus on]"
 ---
 
-Find bugs in this RPG Maker MV or MZ project and explain the fixes. Focus: $ARGUMENTS
+Find bugs in this RPG Maker MV or MZ project and explain the fixes. Focus on what the user names, if anything.
 
 1. Use the rpg-maker-helper skill. Go through the bug checks in its recipes reference for the whole
    project. If a map is named above, put the findings for that map first.

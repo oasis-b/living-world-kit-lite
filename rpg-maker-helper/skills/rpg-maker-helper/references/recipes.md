@@ -6,24 +6,26 @@ Events live in three places: map events (`data/MapXXX.json`, `events[].pages[].l
 (`data/CommonEvents.json`, `[].list`) and troop pages (`data/Troops.json`, `[].pages[].list`).
 A search is only complete when it covered all three.
 
-If Node.js or Python is available, walk all lists in one go instead of grepping file by file. A
-small throwaway script like this (write it to a temporary file outside the project, run it with
-the project folder as argument, delete it afterwards) prints every command that matches:
+If Node or Python is available, walk all lists in one go instead of grepping file by file. A
+small throwaway script like this (write it to a temporary file outside the project, give it the
+project folder and a test as its two arguments, delete it afterwards) prints every command that matches:
 
 ```js
-// usage: node find.js <project folder> <test>, e.g. "c.code===121 && c.parameters[0]<=12 && c.parameters[1]>=12"
+// arguments: project folder, test such as  c.code===121 && c.parameters[0]<=12 && c.parameters[1]>=12
 const fs = require('fs'), path = require('path');
-const dir = path.join(process.argv[2], 'data'), test = new Function('c', 'return ' + process.argv[3]);
+const [folder, rule] = process.argv.slice(2);
+const dir = path.join(folder, 'data'), test = new Function('c', 'return ' + rule);
 const read = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
 const infos = read('MapInfos.json');
+const label = o => o ? o['id'] + ' "' + o['name'] + '"' : '';
 function scan(list, where) { (list || []).forEach((c, i) => { if (test(c)) console.log(where + ' line ' + (i + 1) + ': ' + JSON.stringify(c)); }); }
 fs.readdirSync(dir).filter(f => /^Map\d{3}\.json$/.test(f)).forEach(f => {
-  const id = +f.slice(3, 6), map = read(f), name = infos[id] ? infos[id].name : '';
-  (map.events || []).forEach(e => e && e.pages.forEach((p, n) => scan(p.list,
-    `map ${id} "${name}" event ${e.id} "${e.name}" (${e.x},${e.y}) page ${n + 1}`)));
+  const mapId = +f.slice(3, 6), data = read(f), mapEvents = data['events'] || [];
+  mapEvents.forEach(ev => ev && ev['pages'].forEach((pg, n) => scan(pg['list'],
+    'map ' + label(infos[mapId]) + ' event ' + label(ev) + ' (' + ev['x'] + ',' + ev['y'] + ') page ' + (n + 1))));
 });
-read('CommonEvents.json').forEach(ce => ce && scan(ce.list, `common event ${ce.id} "${ce.name}"`));
-read('Troops.json').forEach(t => t && t.pages.forEach((p, n) => scan(p.list, `troop ${t.id} "${t.name}" page ${n + 1}`)));
+read('CommonEvents.json').forEach(ce => ce && scan(ce['list'], 'common event ' + label(ce)));
+read('Troops.json').forEach(tr => tr && tr['pages'].forEach((pg, n) => scan(pg['list'], 'troop ' + label(tr) + ' page ' + (n + 1))));
 ```
 
 Never write into the project folder. Without Node or Python, use Grep on `data/` with a pattern
@@ -67,7 +69,7 @@ Go through these when asked to find bugs. Report only what you confirmed by read
 
 | Bug | How to find it |
 |---|---|
-| Switch checked but never set | Switch ids in page conditions and type-0 branches that no 121 covers (a plugin or script may set it: search `$gameSwitches.setValue` in 355/655 and plugin parameters) |
+| Switch checked but never set | Switch ids in page conditions and type-0 branches that no 121 covers (a plugin or script may set it: search script commands 355/655 for a setValue call on the switches and plugin parameters) |
 | Variable checked but never changed | Same for variables with 122, 103, 104, 285 |
 | Transfer to a missing map | 201 direct with a map id that has no `MapXXX.json` |
 | Transfer outside the map or onto an event | target x,y outside width/height, or another event with "Same as characters" stands there |

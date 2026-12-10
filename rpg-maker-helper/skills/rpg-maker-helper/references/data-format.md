@@ -9,7 +9,7 @@ entry with id 5 sits at index 5.
 |---|---|
 | `Game.rpgproject` (MV), `game.rmmzproject` (MZ) | Marks the project folder |
 | `js/rpg_core.js` (MV), `js/rmmz_core.js` (MZ) | Engine, tells you which one it is |
-| `js/plugins.js` | `var $plugins = [...]`: plugins in load order, each `{name, status, description, parameters}` |
+| `js/plugins.js` | one array of plugins in load order, each `{name, status, description, parameters}` |
 | `js/plugins/<Name>.js` | Plugin code, help in the first comment block |
 | `img/characters`, `faces`, `pictures`, `enemies`, `sv_enemies`, `sv_actors`, `battlebacks1/2`, `parallaxes`, `tilesets`, `titles1/2`, `system` | Images (`.png`, the name in data has no extension) |
 | `audio/bgm`, `bgs`, `me`, `se` | Sounds (`.ogg`, plus `.m4a` for some platforms, the name in data has no extension) |

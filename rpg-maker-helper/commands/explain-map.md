@@ -3,7 +3,7 @@ description: Walk through one RPG Maker map, its exits, events and what happens 
 argument-hint: "<map id or name>"
 ---
 
-Explain this map of the RPG Maker project: $ARGUMENTS
+Explain this map of the RPG Maker project.
 
 1. Use the rpg-maker-helper skill. Find the map in MapInfos.json (by id or name) and read its file.
 2. Give a short overview: size, display name, tileset, music, encounters, notes.

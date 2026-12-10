@@ -1,7 +1,7 @@
 {
   "name": "rpg-maker-helper",
   "displayName": "RPG Maker Helper by oasis-b",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Claude explains your RPG Maker MV or MZ project and finds its bugs: events, switches, items, maps and plugins, in the words of the editor. Read only.",
   "author": {
     "name": "oasis-b",

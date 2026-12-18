@@ -13,7 +13,7 @@
  *
  * No dependencies: plain Node.js 18 or newer.
  * Usage:   node lw_lite.js /path/to/your/project      (or set LW_PROJECT)
- * Built from the full kit 1.1.8 by kit/tools/build_lite.py. Do not edit by hand.
+ * Built from the full kit 1.5.0 by kit/tools/build_lite.py. Do not edit by hand.
  */
 'use strict';
 
@@ -21,7 +21,7 @@ var fs = require('fs');
 var path = require('path');
 var readline = require('readline');
 
-var VERSION = '1.0.2';
+var VERSION = '1.1.0';
 var FULL_KIT = 'https://oasis-b.itch.io/living-world-kit-for-claude';
 
 
@@ -1281,8 +1281,12 @@ tool('about_full_kit',
             'The full Living World Kit for Claude adds:',
             '- building: maps from a text layout, events from presets (NPCs, doors, chests, shops, inns, cutscenes),',
             '  database entries, switch and variable names, with a backup of every change and undo',
+            '- living towns from a description: people with daily routines, traders with opening hours, inns and quests with several steps',
+            '- cutscenes from a description: camera, walks, lines with faces, pictures, tint, sounds and chapter cards in one event,',
+            '  checked for direction (pauses, movement between lines) and played with real key presses',
             '- playtests: Claude starts the real game in a hidden browser, walks, talks, picks choices, fights battles',
             '  and sends screenshots; player profiles play whole chapters and report where they get stuck',
+            '- battle tests: every troop fought many times in seconds, then once with real keys, with a balance report',
             '- plugins: switch plugins on and off in the right order, install the two free Living World plugin packs',
             '- a workflow package: CLAUDE.md template, about 60 lessons from a complete game, planning templates',
             '',

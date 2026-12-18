@@ -1,7 +1,7 @@
 {
   "name": "living-world-kit-lite",
   "displayName": "Living World Kit Lite for RPG Maker",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "description": "Claude reads and checks your RPG Maker MV or MZ project: maps, events, database, plugins and common bugs. Free, never writes to your project.",
   "author": {
     "name": "oasis-b",

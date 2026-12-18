@@ -65,6 +65,23 @@ Go through these when asked to find bugs. Report only what you confirmed by read
 | Enemy without image | `Enemies.json` entry used in a troop with an empty `battlerName` |
 | Plugin order | an MZ plugin's `@base` or `@orderAfter` plugin is missing or loads after it in `plugins.js`; a plugin with `status: false` that others need |
 | Missing plugin file | a name in `plugins.js` without `js/plugins/<name>.js` |
+| Plugin command that does nothing (MZ) | a 357 whose command name or argument names are not in that plugin's own `@command` and `@arg` list: MZ ignores it without a message |
+| Choice without a question | a 102 Show Choices with no Show Text right before it, so the player sees options without knowing what is asked |
+| Battle without a warning | a 301 Battle Processing in a story event with no line, sound or screen effect right before it |
+
+## Scene direction
+
+Long story scenes feel flat when nothing moves between the lines. These are hints, not bugs: report
+them in their own group, after the bugs, and only for scenes with 8 or more Show Text windows.
+
+| Hint | How to find it |
+|---|---|
+| Nobody moves | no 205 Set Movement Route, turn or 213 Show Balloon for more than two windows in a row |
+| No breathing room | no 230 Wait for more than three windows in a row, above all right after someone walks |
+| Wall of text | more than four Show Text windows in a row with no other command between them |
+| Same face all scene | a speaker whose 101 face index never changes in a long, emotional scene |
+| Silent scene | no 241, 245, 249 or 250 anywhere in a long scene |
+| Cold start | the first command of the scene is a Show Text, before any move, sound or fade |
 
 ## Map as text
 

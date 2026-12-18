@@ -27,7 +27,10 @@ page and position, so you can find each spot right away. It never changes your p
 
 The bug hunt looks for switches checked but never set, transfers to missing maps or outside the
 map, missing images and sounds, text too long for the window, TODO notes in game text, Autorun
-events that never stop, broken indentation, unreachable maps and plugins in the wrong order.
+events that never stop, broken indentation, unreachable maps, plugins in the wrong order, MZ plugin
+commands with argument names the plugin does not know, choices without a question and battles that
+start without a warning. For long story scenes it adds direction hints: where nothing moves, no pause
+or sound comes between the lines, or the same face stays on all scene.
 
 ## How to use it
 

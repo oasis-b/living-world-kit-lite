@@ -105,8 +105,15 @@ The full **Living World Kit for Claude** adds everything that changes and plays 
   database entries and switch names, with a backup of every change and undo
 - decorates maps to fit your story: clean edges on paths, water, cliffs and walls, then plants,
   small details, shadows and light in the mood you ask for
+- builds living towns from a description: people with a daily routine, traders with opening hours
+  and goods that change, inns, and quests with several steps and rewards
+- builds cutscenes from a description: camera, walks, lines with faces, pictures, tint, sounds and
+  chapter cards in one normal event, checks the direction (pauses, movement between lines) and plays
+  the scene with real key presses
 - playtests: Claude starts the real game in a hidden browser, walks, talks, picks choices, fights
   battles and sends screenshots; player profiles play whole chapters and report where they get stuck
+- battle tests: every troop fought many times in seconds in the real game code, then once with real
+  keys, with a balance report per troop, hero and enemy
 - switches plugins on and off in the right order and installs two free Living World plugin packs
 - a workflow package: CLAUDE.md template, about 60 lessons from a complete game, planning templates
 

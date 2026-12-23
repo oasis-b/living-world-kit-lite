@@ -3,7 +3,7 @@ description: Draw every map of the RPG Maker game and how they connect, as a dia
 argument-hint: "[optional: a map to center on]"
 ---
 
-Draw how the maps of this RPG Maker project connect. Center on: $ARGUMENTS
+Draw how the maps of this RPG Maker project connect. If the user names a map, center on it.
 
 1. Call `list_maps` and `map_connections`.
 2. Draw a Mermaid flowchart (`flowchart LR`): one node per map with its id and name, one arrow per transfer. Label an arrow with what it needs when the transfer only happens under a condition (a switch, an item, a choice); read the event with `read_event` when you are not sure. Use a dashed arrow for a one-way trip.

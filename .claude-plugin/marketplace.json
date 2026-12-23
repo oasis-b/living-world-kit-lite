@@ -8,9 +8,9 @@
   "plugins": [
     {
       "name": "living-world-kit-lite",
-      "source": "./",
+      "source": "./living-world-kit-lite",
       "description": "Claude reads and checks your RPG Maker MV or MZ project: maps, events, database, plugins and common bugs. Free, never writes to your project.",
-      "version": "1.1.0"
+      "version": "1.2.0"
     },
     {
       "name": "rpg-maker-helper",

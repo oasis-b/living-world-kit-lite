@@ -3,7 +3,7 @@ description: Trace a switch, variable, item or quest through the whole RPG Maker
 argument-hint: "<switch or variable number or name, an item, or what should happen>"
 ---
 
-Trace this through the RPG Maker project and explain the whole chain: $ARGUMENTS
+Trace what the user names through the RPG Maker project and explain the whole chain.
 
 1. Work out what to follow:
    - a switch or variable (number or name): use `find_switch_usage` or `find_variable_usage`

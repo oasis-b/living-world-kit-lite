@@ -20,8 +20,9 @@ at the real project files: maps, events, database, plugins. It never writes to y
   switches checked but never set, transfers into walls, onto events, into dead ends or to missing
   maps, missing images and sounds, text too long for the message window, single words alone on the
   last line, sentences torn across two windows, TODO notes left in game text, broken indentation in
-  event lists, unreachable maps, enemies without a battle image, plugins in the wrong order and
-  plugins that replace each other's functions.
+  event lists, unreachable maps, enemies without a battle image, heroes and enemies without a hit
+  rate, heroes who start without a skill, plugins in the wrong order and plugins that replace each
+  other's functions.
 
 Example requests:
 
@@ -75,6 +76,8 @@ Pick it if you do not want to install Node.js. It has the same five commands, un
     /plugin install rpg-maker-helper@oasis-b
 
 Details in [rpg-maker-helper/README.md](rpg-maker-helper/README.md).
+
+The Lite plugin itself lives in [living-world-kit-lite/](living-world-kit-lite/README.md).
 
 ## Tools
 

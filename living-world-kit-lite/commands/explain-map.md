@@ -3,7 +3,7 @@ description: Walk through one map of the RPG Maker project, with its events, exi
 argument-hint: "<map id or name>"
 ---
 
-Explain this map of the RPG Maker project: $ARGUMENTS
+Explain the map of the RPG Maker project that the user names.
 
 1. If no map is given, call `list_maps` and ask which one. If a name is given, find its id with `list_maps`.
 2. Call `view_map` and `list_events` for it, and `map_connections` for the exits.

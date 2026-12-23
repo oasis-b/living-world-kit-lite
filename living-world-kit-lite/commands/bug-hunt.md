@@ -3,7 +3,7 @@ description: Find bugs in the RPG Maker project and explain how to fix each one 
 argument-hint: "[optional: a map id or name to focus on]"
 ---
 
-Find bugs in this RPG Maker MV or MZ project and explain the fixes. Focus: $ARGUMENTS
+Find bugs in this RPG Maker MV or MZ project and explain the fixes. Focus on what the user names, if anything.
 
 1. Call `check_project`. If a map is named above, still check the whole project but put the findings for that map first.
 2. For every finding that is not obvious, look closer before you explain it: `read_event` for the event, `find_switch_usage` or `find_variable_usage` for switches and variables, `view_map` for transfers into walls or blocked spots. Drop anything that turns out to be fine, and say so.

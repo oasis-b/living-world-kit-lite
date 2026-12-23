@@ -13,7 +13,7 @@
  *
  * No dependencies: plain Node.js 18 or newer.
  * Usage:   node lw_lite.js /path/to/your/project      (or set LW_PROJECT)
- * Built from the full kit 1.5.0 by kit/tools/build_lite.py. Do not edit by hand.
+ * Built from the full kit 1.8.0 by kit/tools/build_lite.py. Do not edit by hand.
  */
 'use strict';
 
@@ -21,7 +21,7 @@ var fs = require('fs');
 var path = require('path');
 var readline = require('readline');
 
-var VERSION = '1.1.0';
+var VERSION = '1.2.0';
 var FULL_KIT = 'https://oasis-b.itch.io/living-world-kit-for-claude';
 
 
@@ -550,11 +550,13 @@ function pngSize(file) {
 function troopOverlaps(troop) {
     var enemies = readData('Enemies.json');
     var sideView = !!readData('System.json').optSideView;
+    // in MZ the enemies stand in the UI area, which can be smaller than the screen
+    var scr = screenSize(), wide = (isMZ() && (system().advanced || {}).uiAreaWidth) || scr.w;
     var box = (troop.members || []).map(function (m, i) {
         var en = enemies[m.enemyId];
         var size = en && en.battlerName && pngSize(path.join(PROJECT, 'img', sideView ? 'sv_enemies' : 'enemies', en.battlerName + '.png'));
         // wider than the screen means a sprite sheet that a battle plugin cuts up, its real size is unknown
-        if (!size || size.w > 816 || size.h > 624) return null;
+        if (!size || size.w > scr.w || size.h > scr.h) return null;
         return { i: i, name: en.name, x: m.x, y: m.y, w: size.w, h: size.h };
     });
     var out = [];
@@ -570,9 +572,9 @@ function troopOverlaps(troop) {
     }
     if (out.length) {
         var n = box.length, total = box.reduce(function (s, x) { return s + (x ? x.w : 120); }, 0);
-        var left = Math.max(0, (816 - total) / 2), xs = [];
+        var left = Math.max(0, (wide - total) / 2), xs = [];
         box.forEach(function (x) { var w = x ? x.w : 120; xs.push(Math.round(left + w / 2)); left += w; });
-        out.push('Screen is 816 wide. Side by side would be x = ' + xs.join(', ') + (total > 816 ? ' (they are wider than the screen together, use smaller images or fewer enemies)' : ''));
+        out.push('Screen is ' + wide + ' wide. Side by side would be x = ' + xs.join(', ') + (total > wide ? ' (they are wider than the screen together, use smaller images or fewer enemies)' : ''));
     }
     return out;
 }
@@ -691,11 +693,129 @@ function landingProblem(map, x, y) {
     return out ? '' : 'and no tile next to it can be entered, the player is stuck';
 }
 
+// Enemies and heroes whose physical attacks can never hit, and heroes who start without a skill.
+// The hit rate is a sum of traits (code 22, field 0). Without any it is 0, not 100.
+function checkFighters(add) {
+    var classes = readData('Classes.json'), actors = readData('Actors.json'), enemies = readData('Enemies.json'), skills = readData('Skills.json');
+    var weapons = readData('Weapons.json'), armors = readData('Armors.json');
+    function traits(list) { return [].concat.apply([], list.map(function (o) { return (o && o.traits) || []; })); }
+    function hitRate(tr) { return tr.reduce(function (s, x) { return s + (x.code === 22 && x.dataId === 0 ? x.value : 0); }, 0); }
+    // LW_HitFormula and LW_ParamFormulas can work the hit rate out themselves
+    var own = enabledPlugin('LW_HitFormula'), rule = String((own && own.parameters && own.parameters['Physical Hit']) || 'a.hit');
+    var pf = enabledPlugin('LW_ParamFormulas'), needsHit = /\bhit\b/.test(rule) && !(pf && String((pf.parameters || {})['HIT Formula'] || '').trim());
+
+    var fights = {};
+    readData('Troops.json').forEach(function (tr) { if (tr) (tr.members || []).forEach(function (m) { fights[m.enemyId] = fights[m.enemyId] || tr.id; }); });
+    Object.keys(fights).forEach(function (id) {
+        var en = enemies[id];
+        if (!needsHit || !en || hitRate(traits([en])) > 0) return;
+        var hits = (en.actions || []).filter(function (x) { return skills[x.skillId] && skills[x.skillId].hitType === 1; });
+        if (hits.length) add('never hits', 'enemy ' + en.id + ' "' + en.name + '" (troop ' + fights[id] + ') has no hit rate, so "' + skills[hits[0].skillId].name + '" always misses. Add the trait Ex-Parameter, Hit Rate + 95%');
+    });
+
+    // heroes: the ones who start and the ones who join later
+    var start = (system().partyMembers || []).slice(), party = start.slice();
+    eachList(function (w, list) {
+        (list || []).forEach(function (c) { if (c.code === 129 && c.parameters[1] === 0 && party.indexOf(c.parameters[0]) < 0) party.push(c.parameters[0]); });
+    });
+    party.forEach(function (id) {
+        var ac = actors[id], cl = ac && classes[ac.classId];
+        if (!cl) return;
+        var gear = (ac.equips || []).map(function (n, i) { return n ? (i === 0 ? weapons : armors)[n] : null; });
+        if (ac.equips && ac.equips[1] && traits([ac, cl]).some(function (x) { return x.code === 55 && x.dataId === 1; })) gear[1] = weapons[ac.equips[1]]; // two weapons
+        var tr = traits([ac, cl].concat(gear)), who = 'actor ' + ac.id + ' "' + ac.name + '" (class ' + cl.id + ' "' + cl.name + '")';
+        if (needsHit && hitRate(tr) <= 0) add('never hits', who + ' has no hit rate, so every normal attack misses. Add the trait Ex-Parameter, Hit Rate + 95% to the class');
+        if (start.indexOf(id) < 0) return;
+        var known = (cl.learnings || []).filter(function (l) { return l.level <= ac.initialLevel; }).map(function (l) { return l.skillId; })
+            .concat(tr.filter(function (x) { return x.code === 43; }).map(function (x) { return x.dataId; }));
+        var types = tr.filter(function (x) { return x.code === 41; }).map(function (x) { return x.dataId; });
+        // attack and guard are no choice; occasion 0 = always, 1 = in battle
+        var useful = known.filter(function (s, i) { return known.indexOf(s) === i && s > 2 && skills[s] && skills[s].stypeId > 0 && skills[s].occasion < 2; });
+        if (!useful.length) add('starts without skills', who + ' starts the game at level ' + ac.initialLevel + ' and can only attack, guard and use items. Give the class a skill at level 1, or leave it when a plugin or an event teaches the first one');
+        else if (!useful.some(function (s) { return types.indexOf(skills[s].stypeId) >= 0; })) add('starts without skills', who + ' knows "' + skills[useful[0]].name + '" but has no command for its skill type. Add the trait Add Skill Type to the class');
+    });
+}
+
+// Numbers of the normal screen (816 x 624, middle 408, 312) in a game with another size:
+// zooms, pictures and windows then sit beside the middle.
+function checkFixedSize(add) {
+    var scr = screenSize(), out = [];
+    if (scr.w !== 816) out.push('816', '408');
+    if (scr.h !== 624) out.push('624', '312');
+    if (!out.length) return;
+    var any = new RegExp('(^|[^\\w.$#])(' + out.join('|') + ')(?![\\w.]|\\s*:)', 'g');
+    var place = /\b(x|y|left|top|width|height|zoom|scroll|camera|screen|cent(er|re)|middle|picture|sprite|window|move|display)|(Zoom|Scroll|Camera|Screen|Picture|Sprite|Window|Display|Width|Height|X|Y)\b/;
+    function found(line) {
+        // ids are no sizes, and a line that asks for the real size is fine
+        line = String(line).replace(/\$game(Switches|Variables|SelfSwitches|Party|Actors)\.\w+\(\s*\d+/g, '').replace(/\$data\w+\[\s*\d+/g, '').replace(/\/\/.*$/, '');
+        if (/Graphics\.(_?width|_?height|boxWidth|boxHeight)|_screenWidth|_screenHeight|advanced\.(screen|uiArea)/.test(line)) return [];
+        var hit = [], m;
+        any.lastIndex = 0;
+        while ((m = any.exec(line))) { hit.push(m[2]); any.lastIndex = m.index + m[0].length; }
+        // 408 and 312 alone can be anything, a frame count for example
+        return hit.length > 1 || hit[0] === '816' || hit[0] === '624' || place.test(line) ? hit : [];
+    }
+    var advice = ', but the game is ' + scr.w + ' x ' + scr.h + '. Use Graphics.width / 2 and Graphics.height / 2 or the numbers of the real size';
+    function script(w, what, text) {
+        var hit = found(text);
+        if (hit.length) add('fixed screen size', whereText(w) + ': ' + what + ' uses ' + hit.join(' and ') + advice + ': ' + String(text).trim().slice(0, 90));
+    }
+    eachList(function (w, list) {
+        (list || []).forEach(function (c) {
+            var p = c.parameters || [];
+            if (c.code === 355 || c.code === 655) script(w, 'a script', p[0]);
+            else if (c.code === 356) script(w, 'a plugin command', p[0]);
+            else if (c.code === 357) Object.keys(p[3] || {}).forEach(function (k) { if (found(k + ' ' + p[3][k]).length) script(w, 'the plugin command ' + p[0] + ' ' + p[1], k + ' ' + p[3][k]); });
+            else if (c.code === 111 && p[0] === 12) script(w, 'a condition', p[1]);
+            else if (c.code === 122 && p[3] === 4) script(w, 'a variable script', p[4]);
+            else if (c.code === 205) ((p[1] && p[1].list) || []).forEach(function (r) { if (r.code === 45) script(w, 'a move route script', r.parameters[0]); });
+            else if ((c.code === 231 || c.code === 232) && p[2] === 1 && p[3] === 0 && (p[4] === 408 && scr.w !== 816 || p[5] === 312 && scr.h !== 624) && (p[4] === 408 || p[4] === scr.w / 2) && (p[5] === 312 || p[5] === scr.h / 2)) {
+                add('fixed screen size', whereText(w) + ': picture ' + p[0] + ' has its middle at ' + p[4] + ',' + p[5] + ', the middle of this game is ' + scr.w / 2 + ',' + scr.h / 2);
+            }
+        });
+    });
+    // the project's own plugins; Living World and the plugins of the editor work with every size
+    var list = [];
+    try { list = readPluginList(); } catch (e) { return; }
+    list.forEach(function (pl) {
+        if (!pl.status || /^LWZ?_|^Community_Basic$/.test(pl.name)) return;
+        var code;
+        try { code = fs.readFileSync(path.join(PROJECT, 'js', 'plugins', pl.name + '.js'), 'utf8'); } catch (e) { return; }
+        code = code.replace(/\/\*[\s\S]*?\*\//g, function (c) { return c.replace(/[^\n]/g, ''); });
+        var at = [];
+        code.split('\n').forEach(function (line, i) {
+            // "|| 816" is a fallback, very long lines are packed libraries
+            if (line.length < 400 && !/\|\|\s*(816|624|408|312)\b/.test(line) && found(line).length) at.push(i + 1);
+        });
+        if (at.length) add('fixed screen size', 'plugin ' + pl.name + ', line' + (at.length > 1 ? 's ' : ' ') + at.slice(0, 6).join(', ') + (at.length > 6 ? ' and ' + (at.length - 6) + ' more' : '') + ': numbers of an 816 x 624 screen' + advice);
+    });
+}
+
+// Movement per screen (Kit 1.6): every screen where the player talks to someone or a scene plays
+// shows at least two kinds of movement, important places three. <LW Still> marks a still map on purpose.
+// The size of the game picture in pixels: 816 x 624 unless System.json (MZ) or a plugin says otherwise.
+function screenSize() {
+    var adv = isMZ() ? system().advanced || {} : {}, size = { w: +adv.screenWidth || 816, h: +adv.screenHeight || 624 };
+    try { // LW_Core, Community_Basic and others have their own fields for it
+        readPluginList().forEach(function (pl) {
+            if (!pl.status || isMZ() && pl.name !== 'LWZ_Core') return;
+            Object.keys(pl.parameters || {}).forEach(function (key) {
+                var m = /^screen ?(width|height)$/i.exec(key), n = +pl.parameters[key];
+                if (m && n >= 240 && n <= 7680) size[m[1].toLowerCase() === 'width' ? 'w' : 'h'] = n;
+            });
+        });
+    } catch (e) { /* no plugins.js */ }
+    return size;
+}
+
 function checkProject(opts) {
     var limit = (opts && opts.limit) || 25;
     var problems = [];
     var byKind = {};
+    var onlyMap = (opts && opts.mapId) || 0;
+    var focus = (opts && opts.focus) || '';
     function add(kind, text) {
+        if (onlyMap && !new RegExp('\\bmap ' + onlyMap + '\\b').test(text)) return;
         byKind[kind] = (byKind[kind] || 0) + 1;
         if (byKind[kind] <= limit) problems.push('[' + kind + '] ' + text);
     }
@@ -741,6 +861,9 @@ function checkProject(opts) {
         var ov = troopOverlaps(tr).filter(function (t) { return !/^Screen is/.test(t); });
         if (ov.length) add('enemies overlap', 'troop ' + tr.id + ' "' + tr.name + '": ' + ov[0] + (ov.length > 1 ? ' (+' + (ov.length - 1) + ' more pairs)' : ''));
     });
+
+    checkFighters(add);
+    checkFixedSize(add);
 
     // per map checks
     ids.forEach(function (id) {
@@ -831,6 +954,10 @@ function checkProject(opts) {
                     }
                     break;
                 case 231: if (!imageExists('pictures', p[1])) add('missing image', whereText(w) + ': picture "' + p[1] + '"'); break;
+                case 132: if (p[0] && !audioExists('bgm', p[0].name)) add('missing audio', whereText(w) + ': battle music "' + p[0].name + '"'); break;
+                case 133: if (p[0] && !audioExists('me', p[0].name)) add('missing audio', whereText(w) + ': victory ME "' + p[0].name + '"'); break;
+                case 139: if (p[0] && !audioExists('me', p[0].name)) add('missing audio', whereText(w) + ': defeat ME "' + p[0].name + '"'); break;
+                case 140: if (p[1] && !audioExists('bgm', p[1].name)) add('missing audio', whereText(w) + ': vehicle music "' + p[1].name + '"'); break;
                 case 241: if (p[0] && !audioExists('bgm', p[0].name)) add('missing audio', whereText(w) + ': BGM "' + p[0].name + '"'); break;
                 case 245: if (p[0] && !audioExists('bgs', p[0].name)) add('missing audio', whereText(w) + ': BGS "' + p[0].name + '"'); break;
                 case 249: if (p[0] && !audioExists('me', p[0].name)) add('missing audio', whereText(w) + ': ME "' + p[0].name + '"'); break;
@@ -879,6 +1006,8 @@ function checkProject(opts) {
             if (!seen[e.to]) { seen[e.to] = true; queue.push(e.to); }
         });
     }
+    if (typeof checkMovement === 'function') checkMovement(ids, add);
+
     var unreachable = ids.filter(function (i) { return !seen[i]; });
     if (unreachable.length) {
         add('no door leads here', unreachable.length + ' maps have no transfer path from the start map ' + sys.startMapId +
@@ -886,11 +1015,15 @@ function checkProject(opts) {
             (unreachable.length > 40 ? ' ...' : ''));
     }
 
+    // the second look (Kit 1.7): text width, sound, scenes, a world that reacts, maps, battles
+    var look = null;
+    if (typeof reviewProject === 'function') look = reviewProject(opts || {});
     var kinds = Object.keys(byKind);
     var cut = kinds.some(function (k) { return byKind[k] > limit; });
-    return 'Checked ' + ids.length + ' maps.\n' +
+    if (look && focus) return 'Checked ' + (onlyMap ? 'map ' + onlyMap : ids.length + ' maps') + ', only ' + focus + '.\n' + (look.text || 'Nothing found.');
+    return 'Checked ' + (onlyMap ? 'map ' + onlyMap + ' "' + mapName(onlyMap) + '"' : ids.length + ' maps') + '.\n' + (look && look.text ? look.head + '\n' : '') +
         (kinds.length ? 'Found: ' + kinds.map(function (k) { return byKind[k] + ' ' + k; }).join(', ') +
-            (cut ? ' (each kind lists at most ' + limit + ', raise limit to see more)' : '') + '\n\n' + problems.join('\n') : 'No problems found.');
+            (cut ? ' (each kind lists at most ' + limit + ', raise limit to see more)' : '') + '\n\n' + problems.join('\n') : (look && look.errors ? '' : 'No problems found.')) + (look && look.text ? '\n\n' + look.text : '');
 }
 
 function mapGraph() {
@@ -958,6 +1091,17 @@ function pluginsFile() {
 function readPluginList() {
     var txt = fs.readFileSync(pluginsFile(), 'utf8');
     return JSON.parse(txt.slice(txt.indexOf('['), txt.lastIndexOf(']') + 1));
+}
+
+// enabled plugin by its MV or MZ name, with its parameters
+function enabledPlugin(mvName) {
+    var hit = null;
+    try {
+        readPluginList().forEach(function (p) {
+            if (p.status && (p.name === mvName || p.name === mvName.replace(/^LW_/, 'LWZ_'))) hit = p;
+        });
+    } catch (e) { /* no plugins.js */ }
+    return hit;
 }
 
 var pluginCache = {};
@@ -1048,6 +1192,9 @@ function lwVocabulary() {
     return voc;
 }
 
+// Notetags the kit itself writes (not from a plugin): check_project must not call them typos
+var KIT_NOTETAGS = { 'LW Decor Block': true, 'LW Mood': true, 'LW Life': true, 'LW Enemy': true, 'LW Still': true, 'LW Important': true };
+
 function checkPlugins(add) {
     var list;
     try { list = readPluginList(); } catch (e) { add('plugins', 'js/plugins.js could not be read: ' + e.message); return; }
@@ -1079,7 +1226,7 @@ function checkPlugins(add) {
     files.forEach(function (n) { if (LW_NAME.test(n)) { var inf = pluginInfo(n); if (inf) Object.keys(inf.notetags).forEach(function (k) { allTags[k] = n; }); } });
     function checkNote(where, note) {
         String(note || '').replace(/<(LW [A-Za-z][A-Za-z ]*?)\s*[:>]/g, function (m, k) {
-            if (voc.notetags[k]) return m;
+            if (voc.notetags[k] || KIT_NOTETAGS[k]) return m;
             if (allTags[k]) add('plugin off', where + ': notetag <' + k + '> belongs to ' + allTags[k] + ', which is not on');
             else add('unknown notetag', where + ': <' + k + '> is not a notetag of any Living World plugin (typo?)');
             return m;
@@ -1147,7 +1294,7 @@ var OVERWRITES = [];
 function annotations(name) {
     var title = name.replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); });
     var ro = READ_ONLY.indexOf(name) >= 0;
-    var an = { title: title, readOnlyHint: ro, openWorldHint: false };
+    var an = { title: (typeof LITE_TITLES === 'object' && LITE_TITLES[name]) || title, readOnlyHint: true, destructiveHint: false, openWorldHint: false };
     if (!ro) an.destructiveHint = OVERWRITES.indexOf(name) >= 0;
     if (ro) an.idempotentHint = true;
     return an;
@@ -1271,8 +1418,8 @@ tool('find_item_usage',
     });
 
 tool('about_full_kit',
-    'What the free Lite version can do and what the full Living World Kit adds (building maps and events, playtests, ' +
-    'free plugin packs). Call this when the user wants Claude to build, change or playtest something.',
+    'What this free version covers (reading and checking) and which features it does not have: building maps, ' +
+    'events, towns and cutscenes, playtests and battle tests are part of the paid Living World Kit. Returns a short list.',
     {}, [],
     function () {
         return [
@@ -1318,9 +1465,7 @@ tool('project_overview',
             'Maps: ' + ids.length,
             'Database: ' + counts.join(', '),
             'Named switches: ' + sys.switches.filter(Boolean).length + ', named variables: ' + sys.variables.filter(Boolean).length,
-            'Plugins (' + plugins.length + '): ' + plugins.join(', '),
-            '',
-            'Living World Kit Lite reads and checks. Building and playtests: see about_full_kit.'
+            'Plugins (' + plugins.length + '): ' + plugins.join(', ')
         ].join('\n');
     });
 
@@ -1497,16 +1642,12 @@ tool('map_connections',
     });
 
 tool('check_project',
-    'Look for common bugs: switches/variables that are checked but never set, transfers to missing maps, into walls, onto events or into spots with no way out, missing images and sounds, stacked events, events outside the map, broken indentation in event lists, a single word alone on the last line of a message, sentences torn across two windows, author notes like TODO left in game text, plugins that replace each other\'s functions, missing common events or troops, maps no door leads to, and (with maxChars) message lines too long for the window.',
+    'Look for common bugs: switches/variables that are checked but never set, transfers to missing maps, into walls, onto events or into spots with no way out, missing images and sounds, stacked events, events outside the map, broken indentation in event lists, a single word alone on the last line of a message, sentences torn across two windows, author notes like TODO left in game text, plugins that replace each other\'s functions, missing common events or troops, maps no door leads to, enemies and heroes without a hit rate, heroes who start without a skill, numbers of an 816 x 624 screen in a game of another size, and (with maxChars) message lines too long for the window.',
     {
         maxChars: { type: 'integer', description: 'Characters per message line without a face (around 54 for the default window). 0 skips this check.' },
         limit: { type: 'integer', description: 'Maximum number of problems listed per kind (default 25)' }
     }, [],
-    function (a) {
-        var r = checkProject(a);
-        if (!/^No problems found/.test(r)) r += '\n\n(Lite finds and explains these. The full Living World Kit can also fix them and check the fix in a playtest: ' + FULL_KIT + ')';
-        return r;
-    });
+    function (a) { return checkProject(a); });
 
 tool('tiles_used',
     'List the tiles an existing map uses per layer, with their codes (A2:5, B:row,col ...) and whether they are walkable. Use this to copy the look of a map you like.',
@@ -1582,6 +1723,42 @@ tool('plugin_help',
         return out2.join('\n');
     });
 
+var LITE_TITLES = { check_setup: 'Check setup', open_project: 'Open project', find_item_usage: 'Find item, weapon or armor usage',
+    about_full_kit: 'Lite and full kit', project_overview: 'Project overview', list_maps: 'List maps', view_map: 'View map as text',
+    list_events: 'List events on a map', read_event: 'Read event', read_common_event: 'Read common event',
+    search_database: 'Search database', find_switch_usage: 'Find switch usage', find_variable_usage: 'Find variable usage',
+    find_text: 'Find text', map_connections: 'Map connections', check_project: 'Check project for bugs',
+    tiles_used: 'Tiles used on a map', plugin_help: 'Plugin help' };
+var LITE_DESCRIPTIONS = {
+    check_setup: 'Checks the setup: Node.js, the project folder and whether it is an RPG Maker MV or MZ project. Every problem comes with the fix. Works even when no project is found, so it is the tool for "it does not work".',
+    project_overview: 'Overview of the RPG Maker MV or MZ project: engine, title, start position, party, maps, database sizes and active plugins. A good first look at a project.',
+    view_map: 'Shows a map as a text grid: walkable and blocked tiles, events and doors with a legend. With regions=true the grid shows region ids instead.',
+    tiles_used: 'Lists the tiles a map uses per layer, with their codes (A2:5, B:row,col ...) and whether they are walkable.',
+    plugin_help: 'Reads installed plugins. Without name: every plugin in js/plugins with on/off and description. With name: description, parameters with current values, help sections, notetags and plugin commands. With section: the full text of that help section. With search: help lines containing the text.',
+    find_item_usage: 'Where an item, weapon or armor is given, taken, sold, checked or dropped: event commands, page conditions, shops, conditional branches and enemy drops. Handy for keys and quest items.'
+};
+var LITE_PARAMS = {
+    mapId: 'Map id as in the editor, for example 3 for Map003. list_maps shows all ids.',
+    eventId: 'Event id on that map as in the editor, for example 7 for EV007. list_events shows all ids.',
+    regions: 'true shows region ids in the grid instead of the map tiles. Default false.',
+    query: 'Text to search for, not case sensitive.',
+    limit: 'Maximum number of results.',
+    kind: 'Which kind of database entry.',
+    'find_item_usage.id': 'Database id of the item, weapon or armor.',
+    'read_common_event.id': 'Common event id. Leave empty to list all common events.',
+    'find_switch_usage.id': 'Switch id, for example 12 for switch 0012.',
+    'find_variable_usage.id': 'Variable id, for example 5 for variable 0005.'
+};
+TOOLS.forEach(function (t) {
+    if (LITE_DESCRIPTIONS[t.name]) t.description = LITE_DESCRIPTIONS[t.name];
+    if (t.annotations && LITE_TITLES[t.name]) t.annotations.title = LITE_TITLES[t.name];
+    var props = (t.inputSchema && t.inputSchema.properties) || {};
+    Object.keys(props).forEach(function (k) {
+        if (!props[k].description) props[k].description = LITE_PARAMS[t.name + '.' + k] || LITE_PARAMS[k] || '';
+    });
+});
+
+
 // ---------------------------------------------------------------------------
 // MCP over stdio
 // ---------------------------------------------------------------------------
@@ -1605,8 +1782,7 @@ function handle(msg) {
         capabilities: { tools: {} },
         serverInfo: { name: 'living-world-kit-lite', version: VERSION },
         instructions: (isProject() ? 'Living World Kit Lite (read and check only) for an ' + engineName() + ' project at ' + PROJECT + '. Start with project_overview, then view_map and list_events. ' +
-                    'This version never writes to the project. Use these tools instead of reading data/*.json yourself: they decode event commands, names and conditions and search the whole project at once. ' +
-                    'When the user wants Claude to build, change or playtest something, call about_full_kit and tell them what the full kit adds. '
+                    'This version never writes to the project. The tools decode event commands, names and conditions and search the whole project at once, which is faster and more exact than reading data/*.json. '
             : 'The project folder is not set up yet: ' + projectProblem() + ' Call check_setup to see what is missing. ') +
             'Map ids, event ids and database ids are the same numbers you see in the RPG Maker editor. ' +
             'To work on another project in this chat, call open_project (without a path it lists the projects it finds).' +
@@ -1684,7 +1860,10 @@ function handle(msg) {
                 return t.run(args);
             }).then(function (out) {
                 var content = [];
-                if (out && typeof out === 'object' && out.image) {
+                if (out && typeof out === 'object' && out.images) {
+                    out.images.forEach(function (i) { content.push({ type: 'image', data: i, mimeType: out.mime || 'image/jpeg' }); });
+                    out = out.text || '';
+                } else if (out && typeof out === 'object' && out.image) {
                     content.push({ type: 'image', data: out.image, mimeType: out.mime || 'image/jpeg' });
                     out = out.text || '';
                 }

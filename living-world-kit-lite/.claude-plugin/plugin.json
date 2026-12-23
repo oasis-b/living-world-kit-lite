@@ -1,8 +1,8 @@
 {
   "name": "living-world-kit-lite",
   "displayName": "Living World Kit Lite for RPG Maker by oasis-b",
-  "version": "1.2.1",
-  "description": "Claude reads and checks your RPG Maker MV or MZ project: maps, events, database, plugins and common bugs. Free, never writes to your project.",
+  "version": "1.2.2",
+  "description": "Claude finds the bugs in your RPG Maker MV or MZ project and shows how to fix them: events, switches, items, maps, database and plugins, in the words of the editor. Free and read only.",
   "author": {
     "name": "oasis-b",
     "url": "https://oasis-b.itch.io"

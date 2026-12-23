@@ -21,7 +21,7 @@ var fs = require('fs');
 var path = require('path');
 var readline = require('readline');
 
-var VERSION = '1.2.1';
+var VERSION = '1.2.2';
 var FULL_KIT = 'https://oasis-b.itch.io/living-world-kit-for-claude';
 
 

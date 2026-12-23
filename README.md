@@ -1,6 +1,6 @@
 # Living World Kit Lite for RPG Maker
 
-**Claude reads and checks your RPG Maker MV or MZ project. Free, read only.**
+**Claude finds the bugs in your RPG Maker MV or MZ project and shows how to fix them. Free, read only.**
 
 Living World Kit Lite connects Claude (Claude Code or the Claude desktop app) to your RPG Maker MV
 or MZ project through a small local MCP server. Ask Claude about your game in plain words and it looks

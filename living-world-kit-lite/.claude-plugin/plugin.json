@@ -1,13 +1,13 @@
 {
   "name": "living-world-kit-lite",
   "displayName": "Living World Kit Lite for RPG Maker by oasis-b",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Claude reads and checks your RPG Maker MV or MZ project: maps, events, database, plugins and common bugs. Free, never writes to your project.",
   "author": {
     "name": "oasis-b",
     "url": "https://oasis-b.itch.io"
   },
-  "homepage": "https://github.com/oasis-b/living-world-kit-lite/tree/main/living-world-kit-lite",
+  "homepage": "https://oasis-b.com/claude/",
   "repository": "https://github.com/oasis-b/living-world-kit-lite",
   "license": "MIT",
   "keywords": [
@@ -18,7 +18,10 @@
     "gamedev",
     "debugging"
   ],
-  "privacyPolicyUrl": "https://github.com/oasis-b/living-world-kit-lite/tree/main/living-world-kit-lite#privacy-and-what-the-plugin-runs",
+  "privacyPolicyUrl": "https://oasis-b.com/privacy.html",
+  "supportUrl": "https://github.com/oasis-b/living-world-kit-lite/issues",
+  "documentationUrl": "https://oasis-b.com/docs/claude.html",
+  "termsOfServiceUrl": "https://github.com/oasis-b/living-world-kit-lite/blob/main/LICENSE",
   "mcpServers": {
     "living-world-lite": {
       "command": "node",

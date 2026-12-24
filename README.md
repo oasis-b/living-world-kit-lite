@@ -52,6 +52,9 @@ page and position, so you can find each spot right away.
 You need an RPG Maker MV or MZ project, Claude Code or the Claude desktop app (Cowork), and
 Node.js 18 or newer.
 
+**Easiest: add it from the Claude Plugins Directory.** Living World Kit Lite is officially listed in the
+Claude Plugins Directory: [open the listing](https://claude.ai/plugins/id/c82b2e3b-7e0b-44e9-b2dd-6ec7e2b39a7f%40anthropic-plugin-directory?via=directory) and add it in Claude.
+
 **Claude Code:**
 
     /plugin marketplace add oasis-b/living-world-kit-lite
@@ -71,6 +74,9 @@ look at.
 without a program: only instructions for Claude, which then reads your project with its usual tools.
 Pick it if you do not want to install Node.js. It has the same five commands, under
 `/rpg-maker-helper:...`.
+
+It is officially listed in the Claude Plugins Directory as well: [open the listing](https://claude.ai/plugins/id/fd6abab2-3c1e-45b9-a624-7ef043cc16f6%40anthropic-plugin-directory?via=directory)
+and add it in Claude. In Claude Code:
 
     /plugin marketplace add oasis-b/living-world-kit-lite
     /plugin install rpg-maker-helper@oasis-b
@@ -122,6 +128,11 @@ The full **Living World Kit for Claude** adds everything that changes and plays 
 
 Get it on itch.io: https://oasis-b.itch.io/living-world-kit-for-claude
 Manual and roadmap: https://oasis-b.com/docs/
+
+## Free plugins for your game
+
+The **Free Starter Pack** is the free way into the Living World plugins for RPG Maker MV and MZ,
+for any game, commercial ones too: https://oasis-b.itch.io/living-world-plugins-free-starter
 
 ## Promotion of our own products
 

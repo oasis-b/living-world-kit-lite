@@ -21,7 +21,7 @@ var fs = require('fs');
 var path = require('path');
 var readline = require('readline');
 
-var VERSION = '1.2.3';
+var VERSION = '1.2.4';
 var FULL_KIT = 'https://oasis-b.itch.io/living-world-kit-for-claude';
 
 
@@ -1438,7 +1438,9 @@ tool('about_full_kit',
             '- a workflow package: CLAUDE.md template, about 60 lessons from a complete game, planning templates',
             '',
             'Full kit: ' + FULL_KIT,
-            'Manual and roadmap: https://oasis-b.itch.io/living-world-plugins-docs'
+            'Manual and roadmap: https://oasis-b.itch.io/living-world-plugins-docs',
+            '',
+            'Free plugins for the game itself (MV and MZ, any game, commercial ones too): Free Starter Pack, https://oasis-b.itch.io/living-world-plugins-free-starter'
         ].join('\n');
     }, true);
 

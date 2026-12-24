@@ -10,7 +10,7 @@
       "name": "living-world-kit-lite",
       "source": "./living-world-kit-lite",
       "description": "Claude finds the bugs in your RPG Maker MV or MZ project and shows how to fix them. Comes with its own MCP server, so big projects are checked faster and more exactly. Free and read only.",
-      "version": "1.2.3"
+      "version": "1.2.4"
     },
     {
       "name": "rpg-maker-helper",

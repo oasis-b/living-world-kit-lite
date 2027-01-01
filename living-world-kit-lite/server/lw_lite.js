@@ -13,7 +13,7 @@
  *
  * No dependencies: plain Node.js 18 or newer.
  * Usage:   node lw_lite.js /path/to/your/project      (or set LW_PROJECT)
- * Built from the full kit 1.8.0 by kit/tools/build_lite.py. Do not edit by hand.
+ * Built from the full kit 2.0.0 by kit/tools/build_lite.py. Do not edit by hand.
  */
 'use strict';
 
@@ -21,7 +21,7 @@ var fs = require('fs');
 var path = require('path');
 var readline = require('readline');
 
-var VERSION = '1.2.4';
+var VERSION = '1.3.0';
 var FULL_KIT = 'https://oasis-b.itch.io/living-world-kit-for-claude';
 
 
@@ -516,6 +516,7 @@ function usage(kind, id) {
             }
         });
     });
+    pluginNumbers(kind).forEach(function (n) { if (n.id === id) reads.push('plugin ' + n.plugin + ': ' + n.param); });
     return { reads: reads, writes: writes };
 }
 
@@ -992,6 +993,7 @@ function checkProject(opts) {
 
     // plugins: files, order, and Living World notetags and commands against their help
     checkPlugins(add);
+    clockNotes().forEach(function (t) { add('built with another clock', t); });
     pluginOverwrites(add);
 
     // reachability from the start map
@@ -1102,6 +1104,34 @@ function enabledPlugin(mvName) {
         });
     } catch (e) { /* no plugins.js */ }
     return hit;
+}
+
+// switches and variables that plugins use by their parameters, like the Day Variable of LW_Calendar. Plugins that are
+// switched off count too, they may come back on.
+function pluginNumbers(kind) {
+    var out = [], list, word = kind === 'switch' ? /switch(es)?\b/i : /variables?\b/i;
+    try { list = readPluginList(); } catch (e) { return out; }
+    list.forEach(function (p) {
+        var info = pluginInfo(p.name), types = {};
+        if (info) info.params.forEach(function (q) { types[q.name] = q.type; });
+        function walk(value, param, counts) {
+            var v = value;
+            if (typeof v === 'string' && /^\s*[\[{"]/.test(v)) { try { v = JSON.parse(v); } catch (e) { return; } }
+            if (Array.isArray(v)) return v.forEach(function (x) { walk(x, param, counts); });
+            if (v && typeof v === 'object') return Object.keys(v).forEach(function (n) { walk(v[n], param + ', ' + n, word.test(n)); });
+            if (counts && /^\s*\d+\s*$/.test(String(v)) && +v > 0) out.push({ id: +v, plugin: p.name, param: param });
+        }
+        Object.keys(p.parameters || {}).forEach(function (n) {
+            var t = (types[n] || '').replace(/\[\]$/, '');
+            walk(p.parameters[n], n, t === kind || (!t || t === 'number' || t === 'string' || t === 'text') && word.test(n));
+        });
+    });
+    return out;
+}
+
+// towns, worlds, days and crafts that were built with another clock than the one that is on now
+function clockNotes() {
+    return [];   // towns, worlds and days are built by the full kit only
 }
 
 var pluginCache = {};

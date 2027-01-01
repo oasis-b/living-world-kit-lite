@@ -68,6 +68,13 @@ Go through these when asked to find bugs. Report only what you confirmed by read
 | Plugin command that does nothing (MZ) | a 357 whose command name or argument names are not in that plugin's own `@command` and `@arg` list: MZ ignores it without a message |
 | Choice without a question | a 102 Show Choices with no Show Text right before it, so the player sees options without knowing what is asked |
 | Battle without a warning | a 301 Battle Processing in a story event with no line, sound or screen effect right before it |
+| Item checked but never given | item ids in page conditions and type-8 branches that no 126, shop (302, 605), troop or enemy drop gives: a door or quest that waits for it never opens |
+| Doubled word | the same word twice in a row in a 401 or 405 line, across a line break too |
+| Name spelled two ways | a speaker name (MZ: 101 fourth parameter, MV: a first line like "Name:") that also appears with a different spelling, capital letter or accent |
+| Description that does not match | an item or skill `description` with a number (heals 50 HP, 20% faster) that differs from its effect, damage formula or trait value |
+| Speaker who is not there | a 101 with the face or name of an actor who left the party by 129 earlier on the way there and was not added back |
+| Chapter reachable too early | a transfer into a later area whose event has no switch, variable or item condition while the story switches for it are only set afterwards |
+| Shop with nothing new | a 302 shop whose goods are all sold by a shop the player reaches earlier |
 
 ## Scene direction
 
